@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Ledger — a lane-duel card game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">◆</span> EMBER LEDGER</div>
+    <div class="top-stats">
+      <span id="stat-round">Round 1 / 8</span>
+      <span id="stat-score">Score 0</span>
+      <span id="stat-streak">Streak ×0</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-sound" class="ghost" type="button">Sound: on</button>
+      <button id="btn-help" class="ghost" type="button">How to play</button>
+      <button id="btn-new" class="ghost" type="button">New match</button>
+    </div>
+  </header>
+
+  <main id="table">
+    <section class="duelist enemy" aria-label="Opponent">
+      <div class="duelist-head">
+        <div class="avatar enemy-avatar" id="enemy-avatar">M</div>
+        <div>
+          <div class="duelist-name" id="enemy-name">Mara, Keeper of Ash</div>
+          <div class="duelist-sub" id="enemy-sub">Opponent · plays after you</div>
+        </div>
+        <div class="life-wrap">
+          <div class="life-label">LIFE <b id="enemy-life">24</b></div>
+          <div class="life-bar"><div id="enemy-life-fill" class="life-fill enemy-fill"></div></div>
+          <div class="shield-label" id="enemy-shield">Shield 0 · Deck 18</div>
+        </div>
+      </div>
+      <div class="hand enemy-hand" id="enemy-hand" aria-label="Opponent hand"></div>
+    </section>
+
+    <section id="lanes" aria-label="Three lanes">
+      <div class="lane" data-lane="0">
+        <div class="lane-head"><span class="lane-key">Q</span> ASH LANE <span class="lane-rule">Ember +2</span></div>
+        <div class="lane-slot enemy-slot" id="slot-e0"></div>
+        <div class="lane-vs" id="vs0">vs</div>
+        <div class="lane-slot player-slot" id="slot-p0"></div>
+        <div class="lane-total" id="total0"></div>
+      </div>
+      <div class="lane" data-lane="1">
+        <div class="lane-head"><span class="lane-key">W</span> TIDE LANE <span class="lane-rule">Tide +2</span></div>
+        <div class="lane-slot enemy-slot" id="slot-e1"></div>
+        <div class="lane-vs" id="vs1">vs</div>
+        <div class="lane-slot player-slot" id="slot-p1"></div>
+        <div class="lane-total" id="total1"></div>
+      </div>
+      <div class="lane" data-lane="2">
+        <div class="lane-head"><span class="lane-key">E</span> THORN LANE <span class="lane-rule">Thorn +2</span></div>
+        <div class="lane-slot enemy-slot" id="slot-e2"></div>
+        <div class="lane-vs" id="vs2">vs</div>
+        <div class="lane-slot player-slot" id="slot-p2"></div>
+        <div class="lane-total" id="total2"></div>
+      </div>
+      <aside id="side">
+        <div id="banner">Your move</div>
+        <div id="energy">Energy <b id="energy-now">3</b> / <span id="energy-max">3</span></div>
+        <div id="energy-pips"></div>
+        <button id="btn-end" type="button">End turn ⏎</button>
+        <button id="btn-undo" class="ghost wide" type="button">Take back last card</button>
+        <div id="hint">Click a card, then a lane.<br>Keys 1–6 pick a card, Q/W/E play it, Enter ends the turn.</div>
+        <div id="log" aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <section class="duelist player" aria-label="You">
+      <div class="hand player-hand" id="player-hand" aria-label="Your hand"></div>
+      <div class="duelist-head">
+        <div class="avatar player-avatar">You</div>
+        <div>
+          <div class="duelist-name">You, the Ledger-Bearer</div>
+          <div class="duelist-sub">Win lanes to deal the difference as damage</div>
+        </div>
+        <div class="life-wrap">
+          <div class="life-label">LIFE <b id="player-life">24</b></div>
+          <div class="life-bar"><div id="player-life-fill" class="life-fill player-fill"></div></div>
+          <div class="shield-label" id="player-shield">Shield 0 · Deck 18</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="overlay">
+    <div id="overlay-card">
+      <div id="overlay-kicker">A LANE-DUEL CARD GAME</div>
+      <h1 id="overlay-title">EMBER<br>LEDGER</h1>
+      <p id="overlay-text">Every card you play is an entry in the ledger. Win a lane and the
+      difference is paid in life. Three lanes, four suits, eight rounds — balance the book
+      before Mara burns it.</p>
+      <div id="overlay-rules">
+        <span>◆ Ember beats Thorn</span><span>≈ Tide beats Ember</span>
+        <span>♣ Thorn beats Tide</span><span>★ Star is wild, never bonused</span>
+      </div>
+      <div id="difficulty">
+        <button type="button" data-diff="calm">Calm</button>
+        <button type="button" data-diff="even" class="chosen">Even</button>
+        <button type="button" data-diff="sharp">Sharp</button>
+      </div>
+      <button id="btn-start" type="button">Open the ledger</button>
+      <div id="overlay-foot">Mouse or keyboard · 1–6 select · Q/W/E play · Enter end turn · H help</div>
+    </div>
+  </div>
+
+  <div id="help" hidden>
+    <div id="help-card">
+      <h2>How the ledger balances</h2>
+      <p><b>Goal.</b> Reduce Mara to 0 life in 8 rounds, or hold more life when the book closes.</p>
+      <p><b>Your turn.</b> You gain energy each round (3, then +1 to a cap of 7). Play any cards
+      you can afford into the three lanes, then end your turn. Mara answers, then lanes settle.</p>
+      <p><b>Lanes.</b> Each lane compares total power. The winner deals the difference as damage.
+      A card in its home lane gains +2. Suit advantage adds +2 per winning pair:
+      Ember &gt; Thorn &gt; Tide &gt; Ember. Star cards are wild and never gain bonuses.</p>
+      <p><b>Abilities.</b> Draw, Shield, Mend, Burn, Surge and Echo resolve the moment a card lands.</p>
+      <p><b>Keys.</b> 1–6 select a card · Q/W/E play to a lane · Enter end turn · U take back · H help · N new match.</p>
+      <button id="btn-help-close" type="button">Back to the table</button>
+    </div>
+  </div>
+</div>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
